@@ -1,29 +1,40 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { MsalProvider } from '@azure/msal-react';
-import { EventType } from '@azure/msal-browser';
-import { msalInstance } from './authConfig';
-import App from './App.jsx';
+import { MOCK_MODE } from './mockMode';
+import AppMock from './AppMock.jsx';
 import './styles.css';
 
-// Asegura que haya una cuenta activa seleccionada tras el login.
-const accounts = msalInstance.getAllAccounts();
-if (accounts.length > 0) {
-  msalInstance.setActiveAccount(accounts[0]);
+function renderApp(children) {
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>{children}</React.StrictMode>
+  );
 }
 
-msalInstance.addEventCallback((event) => {
-  if (event.eventType === EventType.LOGIN_SUCCESS && event.payload?.account) {
-    msalInstance.setActiveAccount(event.payload.account);
-  }
-});
+if (MOCK_MODE) {
+  // Modo de prueba: no se toca MSAL ni Microsoft Graph.
+  renderApp(<AppMock />);
+} else {
+  // Carga MSAL solo cuando se conecta con Microsoft de verdad.
+  const { MsalProvider } = await import('@azure/msal-react');
+  const { EventType } = await import('@azure/msal-browser');
+  const { msalInstance } = await import('./authConfig');
+  const { default: App } = await import('./App.jsx');
 
-msalInstance.initialize().then(() => {
-  ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-      <MsalProvider instance={msalInstance}>
-        <App />
-      </MsalProvider>
-    </React.StrictMode>
+  const accounts = msalInstance.getAllAccounts();
+  if (accounts.length > 0) {
+    msalInstance.setActiveAccount(accounts[0]);
+  }
+
+  msalInstance.addEventCallback((event) => {
+    if (event.eventType === EventType.LOGIN_SUCCESS && event.payload?.account) {
+      msalInstance.setActiveAccount(event.payload.account);
+    }
+  });
+
+  await msalInstance.initialize();
+  renderApp(
+    <MsalProvider instance={msalInstance}>
+      <App />
+    </MsalProvider>
   );
-});
+}

@@ -1,15 +1,9 @@
-import { useMsal } from '@azure/msal-react';
 import { useState } from 'react';
 
 const LOGO_URL = 'https://i.imgur.com/pFSdY5G.jpeg';
 
-export default function Header({ account }) {
-  const { instance } = useMsal();
+export default function Header({ account, onLogout }) {
   const [logoError, setLogoError] = useState(false);
-
-  const logout = () => {
-    instance.logoutRedirect({ postLogoutRedirectUri: import.meta.env.VITE_REDIRECT_URI });
-  };
 
   return (
     <header className="app-header">
@@ -27,7 +21,7 @@ export default function Header({ account }) {
       {account && (
         <div className="header-user">
           <span className="user-email">{account.username}</span>
-          <button className="btn-logout" onClick={logout}>Salir</button>
+          <button className="btn-logout" onClick={onLogout}>Salir</button>
         </div>
       )}
     </header>

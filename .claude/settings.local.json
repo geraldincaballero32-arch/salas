@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node \"C:/Users/GERALD~1/AppData/Local/Temp/claude/c--Users-GERALDINE-CABALLERO-Downloads-reservas-salas/f4786a8a-a9ec-438c-b610-dc2c0a541903/scratchpad/verify.mjs\")",
+      "Bash(npm init *)",
+      "Bash(npm install *)",
+      "Bash(node verify.mjs)"
+    ]
+  }
+}

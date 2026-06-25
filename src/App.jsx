@@ -49,6 +49,7 @@ export default function App() {
   }, [isAuthenticated, data, cargarDatos]);
 
   const login = () => instance.loginRedirect(loginRequest);
+  const logout = () => instance.logoutRedirect({ postLogoutRedirectUri: import.meta.env.VITE_REDIRECT_URI });
 
   const handleSubmit = async (form, clearForm) => {
     setSubmitting(true);
@@ -112,7 +113,7 @@ export default function App() {
   // ----- App autenticada -----
   return (
     <div className="page">
-      <Header account={account} />
+      <Header account={account} onLogout={logout} />
       <main className="main">
         {loadError && (
           <div className="banner-error">
